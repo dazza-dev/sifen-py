@@ -30,6 +30,13 @@ class Client
 {
     public const NAMESPACE = 'http://ekuatia.set.gov.py/sifen/xsd';
 
+    /**
+     * Generic CSC published in the SIFEN test guide
+     */
+    public const TEST_CSC_ID = '0001';
+
+    public const TEST_CSC = 'ABCD0000000000000000000000000000';
+
     private Environments $environment;
 
     private ?Certificate $certificate = null;
@@ -209,6 +216,9 @@ class Client
      */
     private function generate(string $documentType, array $documentData): DocumentResult
     {
+        if (($this->cscId === null || $this->csc === null) && $this->environment->isTest()) {
+            $this->setCsc(self::TEST_CSC_ID, self::TEST_CSC);
+        }
         if ($this->cscId === null || $this->csc === null) {
             throw new ClientException('Set the CSC first.');
         }
