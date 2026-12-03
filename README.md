@@ -22,6 +22,7 @@ $client->setCertificate([
     'password' => 'clave',
 ]);
 
+// En pruebas, si no se configura, se usa el CSC genérico de la Guía de Pruebas (0001)
 $client->setCsc(id: '0001', code: 'ABCD0000000000000000000000000000');
 
 // Opcional: guarda XML firmados y respuestas en {ruta}/{ruc}/{AAAA-MM}/{cdc}.xml
@@ -60,6 +61,37 @@ $event = $client->sendEvent('cancellation', [
 Cada método de envío acepta un último parámetro opcional `requestId` (`dId`, 1 a 15 dígitos). Si no se pasa, se usa la hora actual en milisegundos.
 
 El `id` de cada evento (1 a 10 dígitos) lo asigna quien llama y debe ser único por emisor.
+
+## Catálogos
+
+```php
+use DazzaDev\SifenPy\Listing;
+
+Listing::catalogs();            // ['afectaciones-iva', 'ciudades', 'monedas', ...]
+Listing::get('tipos-documento'); // [['code' => 1, 'name' => 'Factura electrónica'], ...]
+```
+
+## Matriz de pruebas
+
+Ejecuta en `sifen-test` la matriz mínima de la Guía de Pruebas con datos reales del contribuyente:
+
+```php
+use DazzaDev\SifenPy\TestMatrix;
+
+$rows = (new TestMatrix($client))->run([
+    'invoice' => $invoiceData,
+    'credit-note' => $creditNoteData,
+    'debit-note' => $debitNoteData,
+    'self-invoice' => $selfInvoiceData,
+    'delivery-note' => $deliveryNoteData,
+]);
+
+file_put_contents('reporte.csv', TestMatrix::toCsv($rows));
+```
+
+Por cada tipo: 5 envíos síncronos válidos y 5 con errores (timbrado, establecimiento, vigencia, fecha futura y CDC duplicado), un lote válido y uno con errores, 3 consultas por CDC. Después: 5 cancelaciones, inutilizaciones (2 FE, 1 NCE, 1 NDE, 1 AFE) y consulta de los lotes. Las notas referencian una factura aprobada en la misma corrida. Con `setFilePath()` cada XML y respuesta queda guardado como evidencia.
+
+Los eventos como receptor, el KuDE y la consulta por QR quedan marcados como manuales.
 
 ## Flujo de `sendDocument()`
 
