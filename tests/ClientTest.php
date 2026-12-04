@@ -44,6 +44,21 @@ class ClientTest extends TestCase
         $this->assertNull($document->response);
     }
 
+    public function test_regenerating_the_same_cdc_keeps_the_first_xml(): void
+    {
+        $client = $this->client();
+        $client->setDocumentType('invoice');
+        $client->setDocumentData($this->invoiceData());
+
+        $first = $client->generateDocument();
+        $second = $client->generateDocument();
+
+        $this->assertSame($first->cdc, $second->cdc);
+        $this->assertStringEndsWith('/'.$second->cdc.'-2.xml', (string) $second->path);
+        $this->assertSame($first->xml, file_get_contents((string) $first->path));
+        $this->assertSame($second->xml, file_get_contents((string) $second->path));
+    }
+
     public function test_send_document_posts_the_signed_xml_and_saves_the_response(): void
     {
         $response = self::soap('rRetEnviDe xmlns:ns2="http://ekuatia.set.gov.py/sifen/xsd"><ns2:rProtDe>'

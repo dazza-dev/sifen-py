@@ -202,7 +202,7 @@ class Client
 
         $path = null;
         if ($this->filePath !== null) {
-            $path = $this->save($this->filePath.'/'.$this->certificate()->getRuc().'/events/'.$eventData['id'].'-'.$eventType.'.xml', $xml);
+            $path = $this->save($this->unusedPath($this->filePath.'/'.$this->certificate()->getRuc().'/events/'.$eventData['id'].'-'.$eventType.'.xml'), $xml);
         }
 
         $response = $this->sender()->sendEvent($requestId ?? $this->requestId(), $signed);
@@ -244,7 +244,7 @@ class Client
             $ruc = $xpath->evaluate('string(//s:gEmis/s:dRucEm)');
             $month = substr((string) $xpath->evaluate('string(//s:gDatGralOpe/s:dFeEmiDE)'), 0, 7);
 
-            $path = $this->save("{$this->filePath}/{$ruc}/{$month}/{$cdc}.xml", $xml);
+            $path = $this->save($this->unusedPath("{$this->filePath}/{$ruc}/{$month}/{$cdc}.xml"), $xml);
         }
 
         return new DocumentResult($cdc, $builder->getDocumentNumber(), $xml, $qrUrl, $path);
@@ -271,6 +271,19 @@ class Client
         if ($xmlPath !== null) {
             $this->save(substr($xmlPath, 0, -4).'-response.xml', $response);
         }
+    }
+
+    /**
+     * The path itself, or its first free "-2", "-3"... variant, so an existing XML is never overwritten
+     */
+    private function unusedPath(string $path): string
+    {
+        $candidate = $path;
+        for ($copy = 2; file_exists($candidate); $copy++) {
+            $candidate = substr($path, 0, -4)."-{$copy}.xml";
+        }
+
+        return $candidate;
     }
 
     /**
