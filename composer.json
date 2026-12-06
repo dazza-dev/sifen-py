@@ -1,0 +1,50 @@
+{
+  "name": "dazza-dev/sifen-py",
+  "description": "Paquete para generar, firmar y enviar documentos electrónicos (Factura, Autofactura, Nota de crédito, Nota de débito y Nota de remisión) al SIFEN de la DNIT (Paraguay).",
+  "keywords": [
+    "sifen",
+    "dnit",
+    "e-kuatia",
+    "factura electrónica",
+    "paraguay"
+  ],
+  "type": "library",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-dom": "*",
+    "ext-openssl": "*",
+    "dazza-dev/sifen-sender": "^1.0",
+    "dazza-dev/sifen-signer": "^1.0",
+    "dazza-dev/sifen-xml-generator": "^1.0"
+  },
+  "require-dev": {
+    "phpstan/phpstan": "^2.1",
+    "phpunit/phpunit": "^10.5 || ^11.0"
+  },
+  "scripts": {
+    "test": "phpunit",
+    "analyse": "phpstan analyse --no-progress"
+  },
+  "config": {
+    "preferred-install": "dist",
+    "sort-packages": true,
+    "optimize-autoloader": true
+  },
+  "authors": [
+    {
+      "name": "Andres Daza",
+      "email": "adaza90@outlook.com"
+    }
+  ],
+  "autoload": {
+    "psr-4": {
+      "DazzaDev\\SifenPy\\": "src/"
+    }
+  },
+  "autoload-dev": {
+    "psr-4": {
+      "DazzaDev\\SifenPy\\Tests\\": "tests/"
+    }
+  }
+}
